@@ -46,5 +46,9 @@ class DatabaseSeeder extends Seeder
                 'is_active' => true,
             ]);
         }
+
+        if (app()->environment('local')) {
+            $this->call(DummyUsersSeeder::class);
+        }
     }
 }

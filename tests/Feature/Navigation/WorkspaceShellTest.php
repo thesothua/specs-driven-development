@@ -9,6 +9,7 @@ use App\Models\Register;
 use App\Models\Store;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
+use Database\Seeders\DummyUsersSeeder;
 use Database\Seeders\RoleAndPermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -128,5 +129,25 @@ class WorkspaceShellTest extends TestCase
         $this->assertTrue($owner->is_active);
         $this->assertSame(1, Store::query()->where('code', 'MAIN')->count());
         $this->assertSame(1, Register::query()->where('code', 'REG-01')->count());
+    }
+
+    public function test_dummy_users_seeder_is_idempotent_and_populates_roles_and_store_assignments(): void
+    {
+        $this->seed(DummyUsersSeeder::class);
+        $this->seed(DummyUsersSeeder::class);
+
+        $this->assertSame(8, User::query()->count());
+        $this->assertSame(3, Store::query()->count());
+
+        $multiManager = User::query()->where('email', 'manager.multi@pos.local')->firstOrFail();
+        $this->assertTrue($multiManager->isStoreManager());
+        $this->assertSame(2, $multiManager->stores()->count());
+
+        $inactiveCashier = User::query()->where('email', 'cashier.inactive@pos.local')->firstOrFail();
+        $this->assertFalse($inactiveCashier->is_active);
+        $this->assertTrue($inactiveCashier->isCashier());
+
+        $unassignedCashier = User::query()->where('email', 'cashier.unassigned@pos.local')->firstOrFail();
+        $this->assertSame(0, $unassignedCashier->stores()->count());
     }
 }
