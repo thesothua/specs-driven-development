@@ -124,6 +124,14 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - Faker: Use methods such as `$this->faker->word()` or `fake()->randomDigit()`. Follow existing conventions whether to use `$this->faker` or `fake()`.
 - When creating tests, make use of `php artisan make:test [options] {name}` to create a feature test, and pass `--unit` to create a unit test. Most tests should be feature tests.
 
+=== livewire/core rules ===
+
+# Livewire
+
+- Livewire allows you to build dynamic, reactive interfaces in PHP without writing JavaScript.
+- You can use Alpine.js for client-side interactions instead of JavaScript frameworks.
+- Keep state server-side so the UI reflects it. Validate and authorize in actions as you would in HTTP requests.
+
 === pint/core rules ===
 
 # Laravel Pint Code Formatter
@@ -161,7 +169,7 @@ Before writing or modifying application code for any new feature or behavioral c
 1. **Activate Skill**: Read `.agents/skills/spec-driven-development/SKILL.md` and consult `specs/constitution.md` and `specs/architecture.md`.
 2. **Specify (`specs/NNN-slug/spec.md`)**: Define user scenarios, acceptance criteria (`AC-*`), functional requirements (`FR-*`), edge cases, and out-of-scope boundaries without prescribing implementation details.
 3. **Clarify**: Never guess ambiguous business or POS domain rules. Mark open questions with `[NEEDS CLARIFICATION]` and resolve them with the user before planning.
-4. **Plan (`specs/NNN-slug/plan.md`)**: Map approved requirements to Laravel 13 modules, database schema, Blade + Tailwind CSS v4 UI, and a PHPUnit test matrix covering every `AC-*`. Verify version-specific APIs via Laravel Boost `search-docs` and `database-schema`.
+4. **Plan (`specs/NNN-slug/plan.md`)**: Map approved requirements to Laravel 13 modular-monolith components, MySQL-compatible database schema, Blade + Livewire + Tailwind CSS v4 UI, and a PHPUnit test matrix covering every `AC-*`. Verify version-specific APIs via Laravel Boost `search-docs` and `database-schema`.
 5. **Tasks (`specs/NNN-slug/tasks.md`)**: Break the plan into ordered, verifiable steps.
 6. **Implement & Verify**: Write PHPUnit tests for `AC-*` contracts, implement the slice, format with `vendor/bin/pint --dirty --format agent`, pass `php artisan test --compact`, and audit every `FR-*` and `AC-*` before marking `spec.md` as `Verified`.
 

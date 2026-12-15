@@ -11,18 +11,23 @@
 ## 1. Constitution Compliance Gate
 
 - [ ] All `[NEEDS CLARIFICATION]` items in `spec.md` are resolved.
-- [ ] Monetary values stored and calculated in integer minor units (no floats).
-- [ ] Inventory/financial mutations run inside database transactions with appropriate locking.
-- [ ] Authorization enforced via Policies / middleware / Form Requests.
-- [ ] UI uses Blade + Tailwind CSS v4 + Vite (plus optional Alpine.js if needed).
-- [ ] New behavior is covered by PHPUnit feature tests (and unit tests for pure domain logic).
+- [ ] Single-tenant modular monolith boundaries preserved (no multi-tenancy, no React/Vue SPA, no microservices).
+- [ ] Store-level access control and Spatie RBAC + Policies enforced server-side.
+- [ ] Monetary values stored and calculated without floating-point arithmetic.
+- [ ] Multi-step mutations wrapped in `DB::transaction()` with row locking (`lockForUpdate()`) and idempotency protections where applicable.
+- [ ] Sensitive operations emit immutable audit log records.
+- [ ] Migrations are strictly MySQL-compatible and verified under PHPUnit `:memory:` SQLite.
+- [ ] UI uses reusable Blade + Livewire + Tailwind CSS v4 components.
+- [ ] Every `AC-*` maps to automated PHPUnit tests.
 
 ## 2. Package & Documentation Verification
 
+- **Dependencies Needed** (require explicit approval before `composer require` / `npm install`):
+  - `[None | package/name]`
 - **Laravel Boost `search-docs` queries checked**:
   - `[topic query]` — [key finding or version constraint]
 
-## 3. Data Model & Migrations
+## 3. Data Model & Migrations (MySQL-Compatible)
 
 | Table / Model | Purpose | Key Columns & Constraints | Indexes / Foreign Keys |
 | --- | --- | --- | --- |
@@ -30,19 +35,21 @@
 
 - **Factories & Seeders**: [New or updated factories/states/seeders]
 
-## 4. Application Architecture (Laravel Modules)
+## 4. Application Architecture (Modular Monolith)
 
-- **Routes**: [Named routes, HTTP verbs, middleware]
+- **Routes & Middleware**: [Named routes, HTTP verbs, auth/store middleware]
+- **Permissions & Policies**: [Spatie permissions/roles + Policy methods + store-access check]
 - **Form Requests**: [Validation rules and authorization hooks]
-- **Controllers**: [Thin controllers delegating to Actions/Services]
-- **Actions / Domain Services**: [Single-responsibility classes in `app/Actions/...` or `app/Services/...`]
-- **Models / Casts / Enums / Policies**: [Enums, casts, relationships, policies]
+- **Services / Actions**: [Single-responsibility classes in `app/Services/...` or `app/Actions/...`]
+- **Controllers / Livewire Components**: [Thin orchestration layer delegating to Services/Actions]
+- **Models / Casts / Enums**: [Backed enums (`TitleCase` keys), casts, relationships, scopes]
+- **Audit Events**: [Actions recorded to audit log]
 
-## 5. UI Plan (Blade + Tailwind CSS v4)
+## 5. UI Plan (Blade + Livewire + Tailwind CSS v4)
 
-- **Views / Components**: [Blade views and reusable `<x-...>` components]
-- **Interactivity**: [Server round-trips, form submissions, optional Alpine.js state]
-- **Accessibility & POS Ergonomics**: [Keyboard shortcuts, focus management, contrast, mobile/tablet layout]
+- **Reusable Blade Components**: [`<x-...>` components]
+- **Livewire Components**: [Interactive components and double-submit/loading guards]
+- **POS Ergonomics & Responsiveness**: [Keyboard/barcode focus, tablet/desktop layout, contrast]
 
 ## 6. Verification & PHPUnit Test Matrix
 
@@ -50,8 +57,8 @@
 | --- | --- | --- | --- |
 | `AC-1.1` | `tests/Feature/...Test.php` | `test_...` | Feature |
 | `AC-1.2` | `tests/Feature/...Test.php` | `test_...` | Feature |
-| [Domain rule] | `tests/Unit/...Test.php` | `test_...` | Unit |
+| [Pure calculation] | `tests/Unit/...Test.php` | `test_...` | Unit |
 
 ## 7. Risks, Rollback & Notes
 
-- [Migration reversibility, data backfill, performance/N+1 considerations]
+- [Migration reversibility, concurrency locks, N+1 query checks]

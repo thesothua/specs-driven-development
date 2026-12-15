@@ -30,13 +30,13 @@
 
 | Layer | Mandated Stack | Repository Alignment Note |
 | --- | --- | --- |
-| **Backend Framework** | Laravel 12 | *Repo initialized with `laravel/framework` `13.47.0` (`^13.17` in `composer.json`); verify exact APIs against the installed framework via Laravel Boost `search-docs` unless explicitly aligned to Laravel 12.* |
+| **Backend Framework** | Laravel 13 (`13.47.0`) | *Confirmed baseline matching `laravel/framework` `^13.17` in `composer.json`; verify APIs via Laravel Boost `search-docs`.* |
 | **Language** | PHP 8.3+ | *PHP `8.5.4` active; `^8.3` configured in `composer.json`.* |
-| **Server Templates & Interactivity** | Laravel Blade + Livewire | *Blade + Vite active; `livewire/livewire` is not yet installed (install only when feature planning/implementation approves).* |
+| **Server Templates & Interactivity** | Laravel Blade + Livewire | *Blade + Vite active; install `livewire/livewire` once `001` plan is approved.* |
 | **Styling** | Tailwind CSS | *Tailwind CSS `^4.0.0` (`@tailwindcss/vite`) configured in `package.json`.* |
-| **Database** | MySQL (single centralized DB) | *Local `.env` currently uses `sqlite` until MySQL connection is configured; keep migrations relational and MySQL-compatible.* |
-| **Authorization** | Spatie Laravel Permission | *`spatie/laravel-permission` is not yet installed (install only when feature planning/implementation approves).* |
-| **Automated Testing** | Pest or PHPUnit | *`phpunit/phpunit` `12.5.48` is currently installed and active; follow the installed test runner unless explicitly migrated.* |
+| **Database** | MySQL (single centralized DB) | *`.env` is configured for `mysql`; write strictly MySQL-compatible migrations and run PHPUnit on `:memory:` SQLite per `phpunit.xml`.* |
+| **Authorization** | Spatie Laravel Permission | *Install `spatie/laravel-permission` once `001` plan is approved.* |
+| **Automated Testing** | PHPUnit (`12.5.48`) | *Installed and active in `composer.json` and `phpunit.xml`.* |
 | **Code Quality** | Laravel Pint | *`laravel/pint` `1.32.4` installed.* |
 
 ---
@@ -134,10 +134,12 @@ Before writing application code or installing new packages for any feature:
 - This constitution is the highest-precedence project artifact for architecture and engineering standards.
 - Any modification to the technology stack, architectural boundaries, or mandatory principles requires an explicit constitution update approved by the project owner before dependent specs or code diverge.
 
-### 4.3 Pending Store Domain Clarifications (For Feature Specs)
-Before finalizing feature specifications that depend on store operating rules, confirm these business settings with the stakeholder:
-- [ ] `[NEEDS CLARIFICATION]`: **Currency & Precision** — Default business currency (e.g., USD, INR, EUR) and decimal places (2 decimals vs 0/3).
-- [ ] `[NEEDS CLARIFICATION]`: **Tax Model** — Tax-exclusive (added at checkout) vs tax-inclusive (embedded in shelf price), and single vs multi-rate tax rules.
-- [ ] `[NEEDS CLARIFICATION]`: **Negative Inventory Rule** — Strictly block checkout when store stock is insufficient, or allow override/negative stock with warning?
-- [ ] `[NEEDS CLARIFICATION]`: **Register Shift Enforcement** — Must a cashier have an open register shift before ringing up a sale?
+### 4.3 Store Domain Policy Decisions
+Resolved baseline policies:
+- [x] **Tax Model**: **Tax-exclusive** pricing (tax calculated and added on top of shelf price at checkout).
+- [x] **Negative Inventory Rule**: **Strictly block negative stock** at checkout when store stock is insufficient.
+- [x] **Register Shift Enforcement**: **Mandatory open shift** — a cashier MUST have an open shift on a billing register before ringing up a sale.
+
+Pending store configuration details (to resolve in Business Settings / Checkout feature specs):
+- [ ] `[NEEDS CLARIFICATION]`: **Currency & Precision** — Default business currency (e.g., USD, INR, EUR) and minor-unit decimal places (2 decimals vs 0/3).
 - [ ] `[NEEDS CLARIFICATION]`: **Initial Payment Tenders & Receipt Format** — Cash, card/external terminal, split payments, store credit/gift cards, and browser print vs thermal receipt formatting.
